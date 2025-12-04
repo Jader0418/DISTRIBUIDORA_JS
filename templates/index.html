@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>👤 Listado de Clientes</h2>
+    <p>La siguiente lista incluye los clientes que tienen acceso a la plataforma B2B.</p>
+
+    {% if clientes %}
+        <ul class="data-list">
+        {% for cliente in clientes %}
+            <li>
+                <div class="data-details">
+                    <strong>ID: {{ cliente.id }}</strong> -
+                    <a href="/clientes/{{ cliente.id }}">{{ cliente.nombre }}</a>
+                    <small>({{ cliente.email }})</small>
+                </div>
+                <div class="actions">
+                    <a href="/clientes/{{ cliente.id }}">Ver Detalle</a>
+                    </div>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No hay clientes registrados.</p>
+    {% endif %}
+
+    {% endblock %}

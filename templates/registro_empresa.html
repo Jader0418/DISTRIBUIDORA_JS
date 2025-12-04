@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>🏭 Registro de Nuevo Proveedor (Empresa China)</h2>
+    <p>Complete los siguientes campos para registrar una nueva empresa proveedora, incluyendo su imagen de perfil.</p>
+
+    <form id="empresaForm">
+        <div class="form-group">
+            <label for="nombre_empresa">Nombre de la Empresa:</label>
+            <input type="text" id="nombre_empresa" required placeholder="Ej: Shenzhen Tech Co.">
+        </div>
+
+        <div class="form-group">
+            <label for="contacto_nombre">Nombre de Contacto:</label>
+            <input type="text" id="contacto_nombre" required placeholder="Ej: Chen Li">
+        </div>
+
+        <div class="form-group">
+            <label for="contacto_email">Email de Contacto:</label>
+            <input type="email" id="contacto_email" required placeholder="contacto@empresa.cn">
+        </div>
+
+        <div class="form-group">
+            <label for="tipo_producto">Tipo de Producto:</label>
+            <input type="text" id="tipo_producto" required placeholder="Ej: Componentes Electrónicos">
+        </div>
+
+        <div class="form-group">
+            <label for="imagen">Imagen (Logo):</label>
+            <input type="file" id="imagen" accept="image/*">
+            <small>La imagen se subirá al servidor y se registrará la URL.</small>
+        </div>
+
+        <input type="hidden" id="imagen_url" value=""> <button type="submit">Registrar Proveedor</button>
+        <div class="status-message" id="form-status"></div>
+    </form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const API_URL = 'http://127.0.0.1:8000';
+
+    function setStatus(message, type = 'success') {
+        const el = document.getElementById('form-status');
+        el.className = `status-message ${type}`;
+        el.textContent = message;
+        setTimeout(() => { el.textContent = ''; el.className = 'status-message'; }, 5000);
+    }
+
+    document.getElementById('empresaForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const form = e.target;
+        const formData = new FormData(form);
+        const imageFile = document.getElementById('imagen').files[0];
+
+        setStatus('Procesando... subiendo imagen.', 'success');
+
+        let imageUrl = '';
+
+        // 1. Subir la imagen primero (Requisito de Multimedia)
+        if (imageFile) {
+            const imageFormData = new FormData();
+            imageFormData.append('file', imageFile);
+
+            try {
+                const uploadResponse = await fetch(`${API_URL}/upload-image/`, {
+                    method: 'POST',
+                    body: imageFormData,
+                });
+                const uploadData = await uploadResponse.json();
+                if (!uploadResponse.ok) {
+                    throw new Error(uploadData.detail || 'Fallo al subir imagen');
+                }
+                imageUrl = uploadData.url;
+            } catch (error) {
+                setStatus('Error al subir imagen: ' + error.message, 'error');
+                return;
+            }
+        }
+
+        setStatus('Imagen subida. Registrando empresa...', 'success');
+
+        // 2. Registrar la Empresa con la URL de la imagen
+        const payload = {
+            nombre_empresa: document.getElementById('nombre_empresa').value,
+            contacto_nombre: document.getElementById('contacto_nombre').value,
+            contacto_email: document.getElementById('contacto_email').value,
+            tipo_producto: document.getElementById('tipo_producto').value,
+            pais_origen: "China", // Valor fijo de la regla de negocio
+            imagen_url: imageUrl || null
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/empresas/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                setStatus(`Error ${response.status}: ${data.detail || 'Fallo al registrar.'}`, 'error');
+                return;
+            }
+
+            setStatus(`Proveedor "${data.nombre_empresa}" (ID: ${data.id}) registrado con éxito.`, 'success');
+            form.reset();
+        } catch (error) {
+            setStatus('Error de conexión con la API: ' + error.message, 'error');
+        }
+    });
+</script>
+{% endblock %}

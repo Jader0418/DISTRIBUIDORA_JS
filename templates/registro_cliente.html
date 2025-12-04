@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>📝 Registro de Nuevo Cliente</h2>
+    <p>Complete los siguientes campos para registrar un nuevo cliente en el sistema de distribución B2B.</p>
+
+    <form id="clienteForm">
+        <div class="form-group">
+            <label for="nombre">Nombre Completo:</label>
+            <input type="text" id="nombre" required placeholder="Ej: Luis Fernando Gómez">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email (Usuario):</label>
+            <input type="email" id="email" required placeholder="ejemplo@cliente.com">
+        </div>
+
+        <div class="form-group">
+            <label for="password_hash">Contraseña (Mín. 6 caracteres):</label>
+            <input type="password" id="password_hash" required minlength="6">
+        </div>
+
+        <div class="form-group">
+            <label for="pais">País:</label>
+            <input type="text" id="pais" value="Colombia" required>
+        </div>
+
+        <div class="form-group">
+            <label for="ciudad">Ciudad:</label>
+            <input type="text" id="ciudad" value="Bogotá" required>
+        </div>
+
+        <div class="form-group">
+            <label for="direccion_envio">Dirección de Envío:</label>
+            <input type="text" id="direccion_envio" required placeholder="Calle 100 #20-50">
+        </div>
+
+        <div class="form-group">
+            <label for="telefono">Teléfono (Opcional):</label>
+            <input type="tel" id="telefono">
+        </div>
+
+        <button type="submit">Registrar Cliente</button>
+        <div class="status-message" id="form-status"></div>
+    </form>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const API_URL = 'http://127.0.0.1:8000';
+
+    // Función de utilidad para manejar el estado visual
+    function setStatus(message, type = 'success') {
+        const el = document.getElementById('form-status');
+        el.className = `status-message ${type}`;
+        el.textContent = message;
+        setTimeout(() => { el.textContent = ''; el.className = 'status-message'; }, 5000);
+    }
+
+    document.getElementById('clienteForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const payload = {
+            nombre: document.getElementById('nombre').value,
+            email: document.getElementById('email').value,
+            // NOTA: En un proyecto real, la contraseña debe ser HASHADA en el cliente antes de enviarse.
+            password_hash: document.getElementById('password_hash').value,
+            pais: document.getElementById('pais').value,
+            ciudad: document.getElementById('ciudad').value,
+            direccion_envio: document.getElementById('direccion_envio').value,
+            telefono: document.getElementById('telefono').value || null,
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/clientes/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                // Validación del Backend (ej: email ya existe)
+                setStatus(`Error ${response.status}: ${data.detail || 'Fallo al crear cliente.'}`, 'error');
+                return;
+            }
+
+            setStatus(`Cliente "${data.nombre}" (ID: ${data.id}) registrado con éxito.`, 'success');
+            document.getElementById('clienteForm').reset(); // Limpiar el formulario
+        } catch (error) {
+            setStatus('Error de conexión con la API: ' + error.message, 'error');
+        }
+    });
+</script>
+{% endblock %}

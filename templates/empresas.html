@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>🏢 Listado de Proveedores (Empresas)</h2>
+    <p>Búsqueda Inmersa: Busca por nombre de empresa o tipo de producto.</p>
+
+    <form class="search-form" action="/empresas/" method="GET">
+        <input type="text" name="query" placeholder="Buscar proveedor o producto..." value="{{ query or '' }}">
+        <button type="submit">Buscar</button>
+    </form>
+
+    {% if empresas %}
+        <ul class="data-list">
+        {% for empresa in empresas %}
+            <li>
+                <div class="data-details">
+                    <strong>ID: {{ empresa.id }}</strong> -
+                    {{ empresa.nombre_empresa }} | Producto: {{ empresa.tipo_producto }}
+                    {% if empresa.imagen_url %}
+                        <br><img src="{{ empresa.imagen_url }}" alt="Logo" style="height: 30px; margin-top: 5px;">
+                    {% endif %}
+                </div>
+                <div class="actions">
+                    <small>Contacto: {{ empresa.contacto_email }}</small>
+                </div>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>No se encontraron empresas con el criterio de búsqueda.</p>
+    {% endif %}
+{% endblock %}

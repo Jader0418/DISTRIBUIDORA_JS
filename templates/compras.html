@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ titulo }}</title>
+</head>
+<body>
+    <h1>{{ titulo }}</h1>
+    <a href="/clientes/">Ver Clientes</a> | <a href="/empresas/">Ver Empresas</a>
+    <hr>
+
+    {% if compras %}
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID Compra</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Estado</th>
+                    <th>ID Cliente</th>
+                    <th>ID Empresa</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for compra in compras %}
+                <tr>
+                    <td>{{ compra.id }}</td>
+                    <td>{{ compra.producto_nombre }}</td>
+                    <td>{{ compra.cantidad }}</td>
+                    <td><strong>{{ compra.estado_pedido }}</strong></td>
+                    <td>{{ compra.cliente_id }}</td>
+                    <td>{{ compra.empresa_id }}</td>
+                    <td>${{ "%.2f"|format(compra.precio_total) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No hay compras registradas.</p>
+    {% endif %}
+</body>
+</html>
